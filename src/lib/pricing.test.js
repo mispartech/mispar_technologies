@@ -3,7 +3,7 @@ import { getPricingPlans, TIER_NAMES } from './pricing';
 
 describe('verified indicative pricing', () => {
   test('all verticals use Starter, Pro, Business, Custom', () => {
-    for (const vertical of ['schools', 'church', 'corporate'] as const) {
+    for (const vertical of ['schools', 'church', 'corporate']) {
       expect(getPricingPlans(vertical).map(plan => plan.name)).toEqual([...TIER_NAMES]);
     }
   });
