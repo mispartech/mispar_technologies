@@ -1,6 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -120,6 +118,38 @@
 }
 
 @layer components {
+  /* Public pricing has a stable dark palette independent of dashboard themes. */
+  .mispar-pricing {
+    --background: var(--hero-bg);
+    --foreground: 190 100% 97%;
+    --card: 210 42% 12%;
+    --primary: var(--glow-cyan);
+    --primary-foreground: 210 63% 7%;
+    --secondary: 210 55% 19%;
+    --secondary-foreground: 190 100% 97%;
+    --accent: 210 55% 19%;
+    --accent-foreground: 190 100% 97%;
+    --muted-foreground: 210 20% 72%;
+    --border: 210 30% 24%;
+    --input: 210 30% 24%;
+    --ring: var(--glow-cyan);
+    --pricing-heading: linear-gradient(110deg, hsl(var(--glow-blue)), hsl(var(--glow-cyan)));
+    --pricing-shadow: 0 8px 32px hsl(var(--glow-cyan) / 0.08);
+    letter-spacing: 0;
+  }
+  .mispar-pricing h2, .mispar-pricing h3, .mispar-pricing h4 {
+    letter-spacing: 0;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+  .mispar-pricing .pricing-heading {
+    background: var(--pricing-heading);
+    background-clip: text;
+    color: transparent;
+  }
+  .pricing-featured {
+    box-shadow: var(--pricing-shadow);
+  }
+
   .section {
     @apply py-12 md:py-16 lg:py-24;
   }

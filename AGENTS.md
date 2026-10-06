@@ -1,0 +1,3 @@
+# Architecture rules
+- Keep public pricing in a typed, static vertical catalog separate from authenticated checkout configuration, because indicative marketing offers must not change payment amounts or subscription entitlements.
+- Render every public pricing vertical through the same pricing section and tier structure, because audience-specific content must retain a consistent commercial hierarchy.
