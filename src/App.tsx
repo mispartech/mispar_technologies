@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -37,6 +38,9 @@ const ExternalRedirect = ({ host, prefix }: { host: string; prefix: RegExp }) =>
 const SchoolRedirect = () => <ExternalRedirect host={SCHOOL_URL} prefix={/^\/(schools?|msse)/} />;
 const MailnitioRedirect = () => <ExternalRedirect host={MAILNITIO_URL} prefix={/^\/mailnitio/} />;
 const StudyBridgeRedirect = () => <ExternalRedirect host={STUDYBRIDGE_URL} prefix={/^\/studybridge/} />;
+
+// The admin console is code-split: marketing visitors never download it.
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const queryClient = new QueryClient();
 
@@ -78,6 +82,16 @@ const App = () => (
               <Route path="/studybridge/*" element={<StudyBridgeRedirect />} />
 
               
+              {/* Global admin console (Mispar staff only; guarded inside AdminApp) */}
+              <Route
+                path="/admin/*"
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-navy-deeper" />}>
+                    <AdminApp />
+                  </Suspense>
+                }
+              />
+
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

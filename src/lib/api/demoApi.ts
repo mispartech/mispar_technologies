@@ -21,10 +21,10 @@ interface DemoApiResponse {
   type?: string;
   bbox?: number[];
   attendance_marked?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-async function callDemoFunction(body: Record<string, any>): Promise<DemoApiResponse> {
+async function callDemoFunction(body: Record<string, unknown>): Promise<DemoApiResponse> {
   if (!DEMO_FUNCTION_URL) {
     return { success: false, code: 'demo_unavailable', error: 'The live demo is temporarily unavailable.' };
   }
