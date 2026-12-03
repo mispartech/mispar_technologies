@@ -1,35 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FaceScanVisualization from './FaceScanVisualization';
-import { useCountUp } from '@/hooks/useCountUp';
-import { fetchPlatformStats } from '@/lib/api/platformApi';
+import { PRODUCTS } from '@/lib/products';
 
 interface HeroSectionProps {
   onRequestDemo?: () => void;
 }
 
+// One line per product: Biometrics, Mailnitio, StudyBridge.
 const rotatingWords = [
-  'recognizes you.',
-  'knows you.',
-  'verifies you.',
-  'protects you.',
+  'knows your team.',
+  'answers emails.',
+  'opens doors.',
 ];
 
 const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [showScrollCue, setShowScrollCue] = useState(false);
   const [currentWord, setCurrentWord] = useState(0);
-
-  const [statsData, setStatsData] = useState({ total_users: 0, accuracy_rate: 99 });
-
-  useEffect(() => {
-    fetchPlatformStats().then(setStatsData);
-  }, []);
-
-  const { count: accuracyCount, ref: accuracyRef } = useCountUp(statsData.accuracy_rate, 2000);
-  const { count: speedCount, ref: speedRef } = useCountUp(1, 1500);
-  const { count: usersCount, ref: usersRef } = useCountUp(statsData.total_users, 2500);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoaded(true), 100);
@@ -44,8 +33,8 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
     return () => clearInterval(interval);
   }, []);
 
-  const scrollToHowItWorks = () => {
-    document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToProducts = () => {
+    document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -61,7 +50,7 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
               className={`inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-cyan/10 backdrop-blur-sm border border-cyan/20 mb-6 md:mb-8 transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
             >
               <Zap className="w-3 h-3 md:w-3.5 md:h-3.5 text-cyan" />
-              <span className="text-xs md:text-sm font-medium text-cyan-light">AI-Powered Recognition</span>
+              <span className="text-xs md:text-sm font-medium text-cyan-light">AI-Powered Products</span>
             </div>
 
             {/* Brand tagline */}
@@ -71,9 +60,9 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
               <p className="text-[11px] md:text-xs font-semibold tracking-[0.25em] md:tracking-[0.3em] text-white/70 uppercase flex items-center justify-center lg:justify-start gap-2 md:gap-3">
                 <span>Identity</span>
                 <span className="text-cyan/60">|</span>
-                <span>Insights</span>
+                <span>Communication</span>
                 <span className="text-cyan/60">|</span>
-                <span>Automation</span>
+                <span>Education</span>
               </p>
             </div>
 
@@ -81,7 +70,7 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
             <h1 
               className={`font-black mb-4 md:mb-6 text-white transition-all duration-700 delay-150 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
             >
-              Attendance that{' '}
+              Technology that{' '}
               <span className="block h-[1.15em] overflow-hidden relative">
                 {rotatingWords.map((word, index) => (
                   <span
@@ -104,7 +93,7 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
             <p 
               className={`text-base md:text-lg lg:text-xl mb-8 md:mb-10 text-white/60 font-light max-w-lg mx-auto lg:mx-0 transition-all duration-700 delay-300 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
             >
-              No cards. No clocks. No queues. Just instant, secure facial recognition.
+              Mispar Technologies builds AI products for Africa: face-recognition attendance, agentic email support and study-abroad matching.
             </p>
 
             {/* CTA Buttons - stacked on mobile */}
@@ -114,39 +103,46 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
               <Button 
                 size="lg" 
                 className="button-glow bg-gradient-to-r from-cyan to-cyan-dark text-navy-dark text-base font-semibold px-8 h-14 sm:h-13 group tap-target w-full sm:w-auto"
-                onClick={() => {
-                  document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
-                }}
+                onClick={scrollToProducts}
               >
-                Experience Live AI
+                Explore Our Products
                 <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Button>
               <Button 
                 variant="outline" 
                 size="lg" 
                 className="bg-transparent border-white/20 text-white hover:bg-white/5 hover:border-cyan/40 text-base px-8 h-14 sm:h-13 group transition-all duration-300 tap-target w-full sm:w-auto"
-                onClick={scrollToHowItWorks}
+                onClick={() => {
+                  document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+                }}
               >
-                See Enterprise Solutions
+                Try the Face Recognition Demo
               </Button>
             </div>
 
-            {/* Animated Stats Cards */}
+            {/* Product quick links */}
             <div 
               className={`mt-10 md:mt-14 grid grid-cols-3 gap-3 md:gap-4 transition-all duration-700 delay-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
             >
-              <div ref={accuracyRef} className="glass-card p-3 md:p-4 text-center">
-                <div className="text-xl md:text-2xl lg:text-3xl font-black text-cyan count-up">{accuracyCount}%</div>
-                <div className="text-[10px] md:text-xs text-white/50 mt-1">Accuracy</div>
-              </div>
-              <div ref={speedRef} className="glass-card p-3 md:p-4 text-center">
-                <div className="text-xl md:text-2xl lg:text-3xl font-black text-cyan count-up">&lt;{speedCount}s</div>
-                <div className="text-[10px] md:text-xs text-white/50 mt-1">Recognition</div>
-              </div>
-              <div ref={usersRef} className="glass-card p-3 md:p-4 text-center">
-                <div className="text-xl md:text-2xl lg:text-3xl font-black text-cyan count-up">{usersCount.toLocaleString()}+</div>
-                <div className="text-[10px] md:text-xs text-white/50 mt-1">Users</div>
-              </div>
+              {PRODUCTS.map((product) => {
+                const Icon = product.icon;
+                return (
+                  <a
+                    key={product.id}
+                    href={product.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-card p-3 md:p-4 text-center group hover:border-cyan/30 transition-colors"
+                  >
+                    <Icon className="w-5 h-5 md:w-6 md:h-6 text-cyan mx-auto" aria-hidden="true" />
+                    <div className="text-xs md:text-sm font-semibold text-white mt-2 flex items-center justify-center gap-1">
+                      {product.name.replace('Mispar ', '')}
+                      <ArrowUpRight className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                    </div>
+                    <div className="text-[10px] md:text-xs text-white/50 mt-1 hidden sm:block">{product.tagline}</div>
+                  </a>
+                );
+              })}
             </div>
           </div>
 
@@ -160,7 +156,7 @@ const HeroSection = ({ onRequestDemo }: HeroSectionProps) => {
         className={`absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 hidden md:block transition-all duration-700 ${showScrollCue ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
       >
         <button 
-          onClick={scrollToHowItWorks}
+          onClick={scrollToProducts}
           className="group flex flex-col items-center text-white/40 hover:text-cyan transition-colors cursor-pointer"
           aria-label="Scroll to learn more"
         >

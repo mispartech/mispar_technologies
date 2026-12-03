@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Menu, X, LogIn, User, LogOut, LayoutDashboard, ChevronDown } from 'lucide-react';
+import { Menu, X, LogIn, User, LogOut, LayoutDashboard, ChevronDown, ArrowUpRight } from 'lucide-react';
+import { PRODUCTS } from '@/lib/products';
 import { Button } from '@/components/ui/button';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useDjangoAuth } from '@/contexts/DjangoAuthContext';
@@ -72,9 +73,8 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
   };
 
   const navLinks = [
-    { href: '#features', label: 'Features' },
     { href: '#solutions', label: 'Solutions' },
-    { href: '#roadmap', label: 'Roadmap' },
+    { href: '#pricing', label: 'Pricing' },
     { href: '#demo', label: 'Demo' },
   ];
 
@@ -100,6 +100,37 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
               <ul className="flex items-center space-x-8 font-inter">
+                <li>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className="flex items-center gap-1 text-white/60 hover:text-cyan transition-colors duration-300 text-sm outline-none">
+                      Products <ChevronDown className="w-3.5 h-3.5" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-80 bg-navy border-white/10 p-2">
+                      {PRODUCTS.map((product) => {
+                        const Icon = product.icon;
+                        return (
+                          <DropdownMenuItem key={product.id} asChild className="focus:bg-white/5 rounded-lg p-3 cursor-pointer">
+                            <a href={product.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3">
+                              <Icon className="w-5 h-5 text-cyan shrink-0 mt-0.5" />
+                              <span className="flex-1">
+                                <span className="flex items-center gap-1 text-sm font-semibold text-white">
+                                  {product.name} <ArrowUpRight className="w-3 h-3 text-white/40" />
+                                </span>
+                                <span className="block text-xs text-white/50 mt-0.5">{product.tagline}</span>
+                              </span>
+                            </a>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                      <DropdownMenuSeparator className="bg-white/10" />
+                      <DropdownMenuItem asChild className="focus:bg-white/5 rounded-lg px-3 py-2 cursor-pointer">
+                        <a href="/#products" onClick={(e) => handleNavClick(e, '#products')} className="text-xs text-cyan">
+                          Compare all products
+                        </a>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </li>
                 {navLinks.map((link) => (
                   <li key={link.href}>
                     <a 
@@ -196,6 +227,31 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
         </div>
 
         <div className="p-4 flex flex-col h-[calc(100%-65px)] overflow-y-auto">
+          <p className="px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Products</p>
+          <ul className="space-y-1 font-inter mb-2">
+            {PRODUCTS.map((product) => {
+              const Icon = product.icon;
+              return (
+                <li key={product.id}>
+                  <a
+                    href={product.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 tap-target px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors"
+                  >
+                    <Icon className="w-5 h-5 text-cyan shrink-0" />
+                    <span className="flex-1">
+                      <span className="block text-base">{product.name}</span>
+                      <span className="block text-xs text-white/40">{product.tagline}</span>
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-white/30" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="my-2 border-t border-white/5" />
           <ul className="space-y-1 font-inter">
             {navLinks.map((link) => (
               <li key={link.href}>

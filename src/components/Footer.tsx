@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PhoneCall, Mail, MapPin, ScanFace, Fingerprint, Eye, Shield, ArrowUpRight } from 'lucide-react';
+import { PRODUCTS } from '@/lib/products';
+import { PhoneCall, Mail, MapPin, ScanFace, Fingerprint, Eye, Shield, ArrowUpRight, Boxes } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -76,7 +77,7 @@ const Footer = () => {
       </div>
 
       <div className="container-custom relative z-10 py-12 md:py-20">
-        <div className={`grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-12 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 md:gap-12 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2 mb-5 group">
@@ -86,7 +87,7 @@ const Footer = () => {
               <h2 className="text-xl md:text-2xl font-inter font-bold text-white">Mispar<span className="text-cyan">Tech</span></h2>
             </Link>
             <p className="text-white/40 mb-6 text-sm leading-relaxed">
-              Unlocking every barrier with innovative face recognition technology. Transform the way your organization handles identification, security, and access.
+              AI products for Africa: face-recognition attendance with Mispar Biometrics, agentic email support with Mailnitio, and study-abroad matching with StudyBridge.
             </p>
             <div className="flex gap-2">
               {socials.map((s) => (
@@ -104,11 +105,29 @@ const Footer = () => {
             </div>
           </div>
 
+          {/* Products */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white/70 mb-5 flex items-center gap-2">
+              <Boxes size={14} className="text-cyan" />
+              Products
+            </h3>
+            <ul className="space-y-3">
+              {PRODUCTS.map((product) => (
+                <li key={product.id}>
+                  <a href={product.url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-1.5 text-white/40 hover:text-cyan transition-colors text-sm">
+                    <span className="group-hover:translate-x-0.5 transition-transform">{product.name}</span>
+                    <ArrowUpRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity text-cyan" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Solutions */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-white/70 mb-5 flex items-center gap-2">
               <Shield size={14} className="text-cyan" />
-              Solutions
+              Biometric Solutions
             </h3>
             <ul className="space-y-3">
               {solutions.map((item) => (

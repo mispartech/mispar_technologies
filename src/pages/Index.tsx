@@ -5,6 +5,7 @@ import HeroSection from '@/components/HeroSection';
 import FeaturesSection from '@/components/FeaturesSection';
 import HowItWorksSection from '@/components/HowItWorksSection';
 import SolutionsSection from '@/components/SolutionsSection';
+import ProductsSection from '@/components/ProductsSection';
 import RoadmapSection from '@/components/RoadmapSection';
 import DemoSection from '@/components/DemoSection';
 import TestimonialSection from '@/components/TestimonialSection';
@@ -54,12 +55,12 @@ const Index = () => {
 
   useEffect(() => {
     // Update document title
-    document.title = 'Mispar Technologies - Facial Recognition Solutions';
+    document.title = 'Mispar Technologies - AI Products for Africa';
     
     // Update meta description
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', 'Unlock every barrier with Mispar Technologies facial recognition solutions. Smart attendance, security, and access control for organizations.');
+      metaDescription.setAttribute('content', 'Mispar Technologies builds AI products for Africa: Mispar Biometrics face-recognition attendance, Mailnitio agentic email customer service, and StudyBridge study-abroad matching.');
     }
   }, []);
 
@@ -71,6 +72,7 @@ const Index = () => {
       <Navbar onRequestDemo={openDemoModal} />
       <main>
         <HeroSection onRequestDemo={openDemoModal} />
+        <ProductsSection />
         <FeaturesSection />
         <HowItWorksSection />
         <SolutionsSection />

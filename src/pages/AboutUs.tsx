@@ -6,7 +6,7 @@ import { Target, Lightbulb, Globe, Award } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const values = [
-  { icon: Target, title: 'Mission-Driven', description: 'We exist to make identification seamless, secure, and accessible for every organization in Africa and beyond.' },
+  { icon: Target, title: 'Mission-Driven', description: 'We build practical AI products that solve everyday problems for organisations, teams and students in Africa and beyond.' },
   { icon: Lightbulb, title: 'Innovation First', description: 'We invest heavily in R&D to stay at the cutting edge of computer vision and deep learning technologies.' },
   { icon: Globe, title: 'Built for Africa', description: 'Our AI models are trained on diverse African datasets, ensuring accuracy across all skin tones and conditions.' },
   { icon: Award, title: 'Trust & Transparency', description: 'We believe in ethical AI — every deployment comes with clear data policies and user consent frameworks.' },
@@ -21,8 +21,8 @@ const AboutUs = () => {
         <section className="section-dark pt-32 pb-20">
           <div className="container-custom text-center">
             <span className="inline-block px-4 py-1.5 rounded-full bg-cyan/10 text-cyan text-sm font-medium mb-6">About Us</span>
-            <h1 className="text-white mb-6">Unlocking Every <span className="text-cyan">Barrier</span></h1>
-            <p className="text-white/50 max-w-2xl mx-auto text-lg">Mispar Technologies is a Lagos-based AI company building facial recognition solutions that work for African organizations — from churches to corporations, hospitals to schools.</p>
+            <h1 className="text-white mb-6">Building AI Products for <span className="text-cyan">Africa</span></h1>
+            <p className="text-white/50 max-w-2xl mx-auto text-lg">Mispar Technologies is a Lagos-based technology company. Our products include Mispar Biometrics for face-recognition attendance in schools, churches and workplaces, Mailnitio for agentic email customer service, and StudyBridge for students planning a Master's abroad.</p>
           </div>
         </section>
         <section className="section-darker py-20">

@@ -60,17 +60,21 @@ import AcademicStructure from "./pages/dashboard/AcademicStructure";
 import AcademicCalendar from "./pages/dashboard/AcademicCalendar";
 import CourseRosters from "./pages/dashboard/CourseRosters";
 import { useLocation } from "react-router-dom";
+import { MAILNITIO_URL, SCHOOL_URL, STUDYBRIDGE_URL } from "@/lib/products";
 
-const SCHOOLS_HOST = "https://schools.mispartechnologies.com";
-
-const SchoolsExternalRedirect = () => {
+/** Sends /<prefix>/rest?query#hash to <host>/rest?query#hash. */
+const ExternalRedirect = ({ host, prefix }: { host: string; prefix: RegExp }) => {
   const { pathname, search, hash } = useLocation();
   if (typeof window !== "undefined") {
-    const suffix = pathname.replace(/^\/schools/, "") || "/";
-    window.location.replace(`${SCHOOLS_HOST}${suffix}${search}${hash}`);
+    const suffix = pathname.replace(prefix, "") || "/";
+    window.location.replace(`${host}${suffix}${search}${hash}`);
   }
   return null;
 };
+
+const SchoolRedirect = () => <ExternalRedirect host={SCHOOL_URL} prefix={/^\/(schools?|msse)/} />;
+const MailnitioRedirect = () => <ExternalRedirect host={MAILNITIO_URL} prefix={/^\/mailnitio/} />;
+const StudyBridgeRedirect = () => <ExternalRedirect host={STUDYBRIDGE_URL} prefix={/^\/studybridge/} />;
 
 const queryClient = new QueryClient();
 
@@ -107,11 +111,17 @@ const App = () => (
               <Route path="/cookie-policy" element={<CookiePolicy />} />
               <Route path="/join/:slug" element={<JoinOrganization />} />
 
-              {/* Schools moved to schools.mispartechnologies.com */}
-              <Route path="/schools" element={<SchoolsExternalRedirect />} />
-              <Route path="/schools/*" element={<SchoolsExternalRedirect />} />
-              <Route path="/msse" element={<SchoolsExternalRedirect />} />
-              <Route path="/msse/*" element={<SchoolsExternalRedirect />} />
+              {/* Products that live on their own domains */}
+              <Route path="/school" element={<SchoolRedirect />} />
+              <Route path="/school/*" element={<SchoolRedirect />} />
+              <Route path="/schools" element={<SchoolRedirect />} />
+              <Route path="/schools/*" element={<SchoolRedirect />} />
+              <Route path="/msse" element={<SchoolRedirect />} />
+              <Route path="/msse/*" element={<SchoolRedirect />} />
+              <Route path="/mailnitio" element={<MailnitioRedirect />} />
+              <Route path="/mailnitio/*" element={<MailnitioRedirect />} />
+              <Route path="/studybridge" element={<StudyBridgeRedirect />} />
+              <Route path="/studybridge/*" element={<StudyBridgeRedirect />} />
 
               
               {/* Platform Admin Routes */}
