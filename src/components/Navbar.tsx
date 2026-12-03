@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Menu, X, LogIn, User, LogOut, LayoutDashboard, ChevronDown, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react';
 import { PRODUCTS } from '@/lib/products';
 import { Button } from '@/components/ui/button';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import { useDjangoAuth } from '@/contexts/DjangoAuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 interface NavbarProps {
   onRequestDemo?: () => void;
@@ -22,7 +20,6 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user: djangoUser, isAuthenticated, isLoading, logout } = useDjangoAuth();
   const drawerRef = useRef<HTMLDivElement>(null);
 
   const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
@@ -51,26 +48,8 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
     return () => { document.body.style.overflow = ''; };
   }, [isMenuOpen]);
 
-  const handleLogout = () => {
-    window.location.href = '/logout';
-  };
-
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
   const closeMenu = () => setIsMenuOpen(false);
-
-  const getInitials = () => {
-    if (djangoUser?.first_name && djangoUser?.last_name) {
-      return `${djangoUser.first_name[0]}${djangoUser.last_name[0]}`.toUpperCase();
-    }
-    return djangoUser?.email?.[0]?.toUpperCase() || 'U';
-  };
-
-  const getDisplayName = () => {
-    if (djangoUser?.first_name && djangoUser?.last_name) {
-      return `${djangoUser.first_name} ${djangoUser.last_name}`;
-    }
-    return djangoUser?.email || 'User';
-  };
 
   const navLinks = [
     { href: '#solutions', label: 'Solutions' },
@@ -145,51 +124,12 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
               </ul>
               
               <div className="flex items-center gap-3">
-                {isLoading ? (
-                  <div className="w-20 h-9 bg-white/5 animate-pulse rounded-md" />
-                ) : isAuthenticated ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="gap-2 px-2 text-white hover:bg-white/5">
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-cyan/20 text-cyan text-sm">
-                            {getInitials()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="hidden lg:inline text-white/80">{getDisplayName()}</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 bg-navy border-white/10">
-                      <DropdownMenuItem onClick={() => navigate('/dashboard')} className="text-white/80 hover:text-white focus:bg-white/5">
-                        <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate('/dashboard/profile')} className="text-white/80 hover:text-white focus:bg-white/5">
-                        <User className="mr-2 h-4 w-4" /> My Profile
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator className="bg-white/10" />
-                      <DropdownMenuItem onClick={handleLogout} className="text-red-400 hover:text-red-300 focus:bg-white/5">
-                        <LogOut className="mr-2 h-4 w-4" /> Sign Out
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
-                  <>
-                    <Button 
-                      variant="ghost" 
-                      className="gap-2 text-white/70 hover:text-white hover:bg-white/5"
-                      onClick={() => navigate('/auth')}
-                    >
-                      <LogIn className="w-4 h-4" />
-                      Login
-                    </Button>
-                    <Button 
-                      className="button-glow bg-cyan text-navy-dark font-semibold hover:bg-cyan-light" 
-                      onClick={onRequestDemo}
-                    >
-                      Request Demo
-                    </Button>
-                  </>
-                )}
+                <Button 
+                  className="button-glow bg-cyan text-navy-dark font-semibold hover:bg-cyan-light" 
+                  onClick={onRequestDemo}
+                >
+                  Request Demo
+                </Button>
               </div>
             </div>
 
@@ -276,36 +216,7 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
             Request Demo
           </Button>
 
-          <div className="mt-auto pt-6 pb-20 space-y-2">
-            {isLoading ? (
-              <div className="w-full h-12 bg-white/5 animate-pulse rounded-xl" />
-            ) : isAuthenticated ? (
-              <>
-                <Button 
-                  variant="outline" 
-                  className="w-full gap-2 bg-transparent border-white/10 text-white hover:bg-white/5 tap-target"
-                  onClick={() => { navigate('/dashboard'); closeMenu(); }}
-                >
-                  <LayoutDashboard className="w-4 h-4" /> Dashboard
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  className="w-full gap-2 text-red-400 hover:text-red-300 hover:bg-white/5 tap-target"
-                  onClick={() => { handleLogout(); closeMenu(); }}
-                >
-                  <LogOut className="w-4 h-4" /> Sign Out
-                </Button>
-              </>
-            ) : (
-              <Button 
-                variant="outline" 
-                className="w-full gap-2 bg-transparent border-white/10 text-white hover:bg-white/5 tap-target"
-                onClick={() => { navigate('/auth'); closeMenu(); }}
-              >
-                <LogIn className="w-4 h-4" /> Login
-              </Button>
-            )}
-          </div>
+          <div className="mt-auto pb-20" />
         </div>
       </div>
 

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, MessageCircle, Sparkles } from 'lucide-react';
-import { fetchPlatformStats } from '@/lib/api/platformApi';
 
 interface CTASectionProps {
   onRequestDemo: () => void;
@@ -10,11 +9,8 @@ interface CTASectionProps {
 const CTASection = ({ onRequestDemo }: CTASectionProps) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [orgCount, setOrgCount] = useState(0);
-
-  useEffect(() => {
-    fetchPlatformStats().then(s => setOrgCount(s.total_organizations));
-  }, []);
+  // TODO(P8): read the organization count from the public stats endpoint.
+  const orgCount = 0;
 
   useEffect(() => {
     const observer = new IntersectionObserver(

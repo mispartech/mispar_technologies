@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import FeaturesSection from '@/components/FeaturesSection';
@@ -15,32 +14,9 @@ import CTASection from '@/components/CTASection';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import DemoRequestModal from '@/components/DemoRequestModal';
-import { useDjangoAuth } from '@/contexts/DjangoAuthContext';
 
 const Index = () => {
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
-  const navigate = useNavigate();
-  const { isAuthenticated, user, isLoading } = useDjangoAuth();
-
-  // If user lands on / with an auth hash (email confirmation redirect), 
-  // or is already authenticated, redirect appropriately
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (hash && hash.includes('access_token') && hash.includes('type=signup')) {
-      // Email verification complete — redirect to welcome page
-      navigate('/email-verified', { replace: true });
-      return;
-    }
-  }, [navigate]);
-
-  // Redirect authenticated users who land on home page
-  useEffect(() => {
-    if (isLoading) return;
-    if (isAuthenticated && user) {
-      const isOnboarded = user.is_onboarded === true;
-      navigate(isOnboarded ? '/dashboard' : '/onboarding', { replace: true });
-    }
-  }, [isAuthenticated, user, isLoading, navigate]);
 
   // Handle hash scrolling when arriving from another page
   useEffect(() => {
