@@ -87,7 +87,7 @@ export default function AdminLoginPage() {
           </form>
         </div>
         <p className="mt-6 text-center text-xs text-white/40">
-          Use the same account you sign in with on Mispar School.
+          Use the same account you sign in with on any Mispar product.
         </p>
       </div>
     </div>
