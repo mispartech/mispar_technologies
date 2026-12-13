@@ -7,7 +7,14 @@
 
 import { ApiError } from '@/lib/api/httpCore';
 
-export type ActionKind = 'suspend' | 'reactivate' | 'change-plan' | 'extend-trial';
+export type ActionKind =
+  | 'suspend'
+  | 'reactivate'
+  | 'change-plan'
+  | 'extend-trial'
+  | 'disable-user'
+  | 'enable-user'
+  | 'resend-invite';
 
 export interface ActionState {
   open: boolean;
@@ -60,6 +67,13 @@ const CODE_MESSAGES: Record<string, string> = {
   throttled: 'Too many attempts. Wait a few minutes and try again.',
   network_error: 'Could not reach the server. Check your connection and try again.',
   timeout: 'The server took too long to respond. Try again.',
+  account_disabled: 'Your account has been disabled.',
+  no_pending_invite: 'This user has no pending invitation to resend.',
+  cannot_disable_self: "You can't disable your own account.",
+  last_global_admin: 'This is the last active global admin. Add another global admin first.',
+  scope_required: 'Choose a scope, or pick at least one vertical.',
+  user_not_found: 'No Mispar account uses that email. Ask them to sign in once, then try again.',
+  coming_soon: 'This feature is coming soon.',
 };
 
 /** A user-facing message for a failed action, keyed on the backend error `code`. */
@@ -78,4 +92,7 @@ export const ACTION_SUCCESS: Record<ActionKind, string> = {
   reactivate: 'Organization reactivated.',
   'change-plan': 'Plan updated.',
   'extend-trial': 'Trial extended.',
+  'disable-user': 'User disabled.',
+  'enable-user': 'User enabled.',
+  'resend-invite': 'Invitation resent.',
 };

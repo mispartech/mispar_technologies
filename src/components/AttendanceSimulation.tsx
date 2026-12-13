@@ -3,6 +3,8 @@ import { Zap, Clock, Shield, Users, Fingerprint, CheckCircle2, Camera } from 'lu
 import { Button } from '@/components/ui/button';
 import { isDemoEnrolled, getDemoId, getDemoTimeRemaining } from '@/lib/demoSession';
 import { demoRecognizeFace } from '@/lib/api/demoApi';
+import { usePublicStats } from '@/lib/publicStats';
+import StatsStrip from './StatsStrip';
 
 type SimulationStatus = 'waiting' | 'detected' | 'confirmed';
 type LiveMode = 'simulation' | 'live';
@@ -22,6 +24,7 @@ function captureFrame(video: HTMLVideoElement): string {
 }
 
 const AttendanceSimulation = () => {
+  const stats = usePublicStats();
   const [status, setStatus] = useState<SimulationStatus>('waiting');
   const [showConfetti, setShowConfetti] = useState(false);
   const [mode, setMode] = useState<LiveMode>('simulation');
@@ -210,20 +213,7 @@ const AttendanceSimulation = () => {
             </div>
           ))}
         </div>
-        <div className="flex gap-4 pt-4 border-t border-white/10 mt-6">
-          <div className="text-center flex-1">
-            <div className="text-2xl font-bold text-cyan">99%</div>
-            <div className="text-xs text-white/40">Accuracy</div>
-          </div>
-          <div className="text-center flex-1">
-            <div className="text-2xl font-bold text-cyan">&lt;1s</div>
-            <div className="text-xs text-white/40">Check-in</div>
-          </div>
-          <div className="text-center flex-1">
-            <div className="text-2xl font-bold text-cyan">0</div>
-            <div className="text-xs text-white/40">Cards needed</div>
-          </div>
-        </div>
+        <StatsStrip stats={stats} />
       </div>
     </div>
   );

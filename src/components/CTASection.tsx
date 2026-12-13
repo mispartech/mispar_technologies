@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { usePublicStats } from '@/lib/publicStats';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, MessageCircle, Sparkles } from 'lucide-react';
 
@@ -9,8 +10,9 @@ interface CTASectionProps {
 const CTASection = ({ onRequestDemo }: CTASectionProps) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
-  // TODO(P8): read the organization count from the public stats endpoint.
-  const orgCount = 0;
+  // Shown only when an "organizations" figure is published in the admin's public stats.
+  const orgStat = usePublicStats().find((s) => s.key === 'organizations');
+  const orgCount = orgStat ? Number.parseInt(orgStat.value.replace(/[^\d]/g, ''), 10) || 0 : 0;
 
   useEffect(() => {
     const observer = new IntersectionObserver(

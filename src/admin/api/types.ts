@@ -117,3 +117,181 @@ export interface TenantListParams {
 
 export const PLAN_OPTIONS = ['starter', 'pro', 'business', 'custom'] as const;
 export type PlanOption = (typeof PLAN_OPTIONS)[number];
+
+// ---- P8: users, audit log, health, face engine, public stats, staff -------
+
+export interface UserMembership {
+  organization_id: string;
+  organization_name: string;
+  domain: string;
+  role: string;
+}
+
+export interface UserRow {
+  id: string;
+  email: string;
+  name: string | null;
+  organization_name: string | null;
+  role: string | null;
+  memberships: UserMembership[];
+  email_verified: boolean | null;
+  last_login: string | null;
+  disabled: boolean;
+}
+
+export interface UserListParams {
+  search?: string;
+  domain?: string;
+  organization?: string;
+  role?: string;
+  disabled?: '' | 'true' | 'false';
+  email_verified?: '' | 'true' | 'false';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AuditEntry {
+  id: string;
+  ts: string | null;
+  actor: string | null;
+  action: string;
+  organization_id: string | null;
+  organization_name: string | null;
+  domain: string | null;
+  target_type: string | null;
+  target_id: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export interface AuditListParams {
+  actor?: string;
+  action?: string;
+  organization?: string;
+  domain?: string;
+  date_from?: string;
+  date_to?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface HealthService {
+  name: string;
+  status: 'ok' | 'degraded' | 'error' | 'disabled' | string;
+  latency_ms: number | null;
+  checked_at: string | null;
+  detail?: string;
+}
+
+export interface SystemHealth {
+  overall: 'ok' | 'degraded' | 'down' | string;
+  uptime_30d: number | null;
+  uptime_30d_reason?: string;
+  error_rate: number | null;
+  error_rate_reason?: string;
+  queue_depth: number | null;
+  queue_depth_reason?: string;
+  capture_points_offline: number | null;
+  capture_points_offline_reason?: string;
+  services: HealthService[];
+  hosting: {
+    provider: string;
+    plan: string;
+    sleeps_when_idle: boolean | null;
+    process_started_at: string | null;
+    uptime_seconds: number | null;
+  };
+  last_daily_attendance_run: {
+    started_at: string | null;
+    finished_at: string | null;
+    status: string | null;
+    stale: boolean;
+    reason?: string;
+  };
+  checked_at: string;
+}
+
+export type EngineState = 'enabled' | 'disabled';
+
+interface EngineBase {
+  engine_state: EngineState;
+  reason: string | null;
+  window_start?: string;
+  window_end?: string;
+}
+
+export interface CapturePointMetrics {
+  id: string;
+  organization_id: string;
+  organization_name: string | null;
+  domain: string;
+  label: string | null;
+  mode: string | null;
+  is_active: boolean | null;
+  frames: number | null;
+  detection_rate: number | null;
+  quality_failure_rate: number | null;
+  online: boolean | null;
+}
+
+export interface DetectionMetrics extends EngineBase {
+  detection_rate: number | null;
+  no_face_rate: number | null;
+  multi_face_rate: number | null;
+  quality_failure_rate: number | null;
+  by_capture_point: CapturePointMetrics[];
+}
+
+export interface RecognitionMetrics extends EngineBase {
+  match_rate: number | null;
+  match_rate_reason?: string;
+  unknown_rate: number | null;
+  avg_confidence: number | null;
+  avg_confidence_reason?: string;
+  recognitions?: number;
+  attempts_logged?: number;
+  false_match_reports: number | null;
+  false_match_reports_reason?: string;
+  reenrol_needed: number | null;
+  reenrol_needed_reason?: string;
+}
+
+export interface EngineHealth extends EngineBase {
+  p50_ms: number | null;
+  p95_ms: number | null;
+  latency_reason?: string;
+  model_version: string | null;
+  provider?: string | null;
+  queue_depth: number | null;
+  gpu: string | null;
+}
+
+export interface DuplicateItem {
+  id: string;
+  [key: string]: unknown;
+}
+
+export interface ComingSoonList<T> extends Page<T> {
+  coming_soon?: boolean;
+}
+
+export interface PublicStatRow {
+  key: string;
+  label: string;
+  value: string;
+  is_published: boolean;
+  sort_order: number;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
+export interface StaffRow {
+  id: string;
+  user_id: string;
+  email: string;
+  name: string | null;
+  scope: 'GLOBAL' | 'VERTICAL' | string;
+  verticals: string[];
+  is_active: boolean;
+  created_at: string | null;
+}

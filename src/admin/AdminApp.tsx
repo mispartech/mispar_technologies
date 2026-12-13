@@ -8,16 +8,20 @@ import AdminGuard from './AdminGuard';
 import AdminLayout from './AdminLayout';
 import { adminConfig } from './adminConfig';
 import { AdminSessionProvider } from './AdminSession';
-import { ADMIN_COMING_SOON_NAV, ADMIN_NAV } from './nav';
+import { COMING_SOON_SECTIONS } from './comingSoonSections';
 import AdminLoginPage from './pages/AdminLoginPage';
+import AuditLogPage from './pages/AuditLogPage';
+import ComingSoonPage from './pages/ComingSoonPage';
+import FaceEnginePage from './pages/FaceEnginePage';
 import OrganizationDetailPage from './pages/OrganizationDetailPage';
 import OrganizationsPage from './pages/OrganizationsPage';
 import OverviewPage from './pages/OverviewPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import PublicStatsPage from './pages/PublicStatsPage';
+import StaffPage from './pages/StaffPage';
+import SystemHealthPage from './pages/SystemHealthPage';
+import UsersPage from './pages/UsersPage';
 import VerticalPage from './pages/VerticalPage';
-
-/** Sections with a real page; the rest of ADMIN_NAV is a placeholder until its phase lands. */
-const BUILT = new Set(['', 'verticals', 'organizations']);
 
 export default function AdminApp() {
   return (
@@ -36,11 +40,15 @@ export default function AdminApp() {
           <Route path="verticals/:vertical" element={<VerticalPage />} />
           <Route path="organizations" element={<OrganizationsPage />} />
           <Route path="organizations/:id" element={<OrganizationDetailPage />} />
-          {ADMIN_NAV.filter((item) => !BUILT.has(item.path)).map((item) => (
-            <Route key={item.path} path={item.path} element={<PlaceholderPage title={item.label} />} />
-          ))}
-          {ADMIN_COMING_SOON_NAV.map((item) => (
-            <Route key={item.path} path={item.path} element={<PlaceholderPage title={item.label} comingSoon />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="face-engine" element={<FaceEnginePage />} />
+          <Route path="system-health" element={<SystemHealthPage />} />
+          <Route path="health" element={<Navigate to="/admin/system-health" replace />} />
+          <Route path="audit-log" element={<AuditLogPage />} />
+          <Route path="public-stats" element={<PublicStatsPage />} />
+          <Route path="staff" element={<StaffPage />} />
+          {Object.entries(COMING_SOON_SECTIONS).map(([path, section]) => (
+            <Route key={path} path={path} element={<ComingSoonPage section={section} />} />
           ))}
           <Route path="*" element={<PlaceholderPage title="Page not found" />} />
         </Route>

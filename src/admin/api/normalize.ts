@@ -35,6 +35,17 @@ const REASON_TEXT: Record<string, string> = {
   no_capture_configured: 'No attendance capture is set up yet.',
   not_tracked_for_vertical: 'Not tracked for this product yet.',
   billing_not_available: 'Billing is not available yet.',
+  engine_disabled: 'The face engine is switched off.',
+  detection_not_recorded: 'Face detection results are not recorded yet.',
+  latency_not_recorded: 'Recognition speed is not recorded yet.',
+  attempts_not_recorded: 'Failed attempts are not recorded for these products, so a match rate can’t be computed.',
+  no_data: 'No data in this period.',
+  not_tracked: 'Not tracked yet.',
+  no_external_monitor: 'No external uptime monitor is set up.',
+  request_logging_not_available: 'Request error logging is not set up.',
+  no_background_queue: 'There is no background queue on this hosting.',
+  no_capture_point_heartbeat: 'Capture points don’t report a heartbeat yet.',
+  never_run: 'The daily attendance job has never run.',
 };
 
 export function reasonText(reason: string | null | undefined): string | undefined {
