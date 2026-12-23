@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,8 +35,14 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen grid place-items-center bg-navy-deeper px-4 text-white">
+      <a
+        href={adminConfig.homeUrl}
+        className="fixed left-4 top-4 inline-flex items-center gap-1.5 text-sm text-white/60 hover:text-cyan"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to home
+      </a>
       <div className="w-full max-w-sm">
-        <a href="/" className="mb-8 block text-center text-2xl font-bold">
+        <a href={adminConfig.homeUrl} className="mb-8 block text-center text-2xl font-bold">
           Mispar <span className="text-cyan">Technologies</span>
         </a>
         <div className="glass-card p-6">
@@ -88,6 +94,9 @@ export default function AdminLoginPage() {
         </div>
         <p className="mt-6 text-center text-xs text-white/40">
           Use the same account you sign in with on any Mispar product.
+        </p>
+        <p className="mt-2 text-center text-xs text-white/40">
+          There is no sign-up here. Admin access is granted by a Mispar global admin.
         </p>
       </div>
     </div>

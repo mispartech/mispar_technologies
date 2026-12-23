@@ -11,6 +11,10 @@ export interface ProductEdition {
   description: string;
   /** Omit while the edition isn't live; it's then shown as "Coming soon". */
   url?: string;
+  /** Customer sign-in page. Editions with one are listed in the navbar "Sign in" menu. */
+  signInUrl?: string;
+  /** Customer sign-up page, shown next to sign-in when set. */
+  registerUrl?: string;
 }
 
 export interface Product {
@@ -45,7 +49,13 @@ export const PRODUCTS: Product[] = [
     icon: ScanFace,
     accent: 'from-cyan to-cyan-dark',
     editions: [
-      { name: 'School', description: 'Students and staff attendance', url: SCHOOL_URL },
+      {
+        name: 'School',
+        description: 'Students and staff attendance',
+        url: SCHOOL_URL,
+        signInUrl: `${SCHOOL_URL}/auth`,
+        registerUrl: `${SCHOOL_URL}/register`,
+      },
       { name: 'Church', description: 'Members, first-timers and services' },
       { name: 'Corporate', description: 'Workforce check-in and shifts' },
     ],
@@ -75,3 +85,23 @@ export const PRODUCTS: Product[] = [
     accent: 'from-orange-400 to-rose-500',
   },
 ];
+
+export interface SignInEntry {
+  /** e.g. "Mispar School". */
+  label: string;
+  signInUrl: string;
+  registerUrl?: string;
+}
+
+/** Every product edition customers can sign in to, for the navbar "Sign in" menu. */
+export function signInEntries(products: Product[] = PRODUCTS): SignInEntry[] {
+  return products.flatMap((product) =>
+    (product.editions ?? [])
+      .filter((edition) => edition.signInUrl)
+      .map((edition) => ({
+        label: `Mispar ${edition.name}`,
+        signInUrl: edition.signInUrl as string,
+        registerUrl: edition.registerUrl,
+      })),
+  );
+}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react';
-import { PRODUCTS } from '@/lib/products';
+import { Menu, X, ChevronDown, ArrowUpRight, LogIn } from 'lucide-react';
+import { PRODUCTS, signInEntries } from '@/lib/products';
 import { Button } from '@/components/ui/button';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
@@ -50,6 +50,8 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
   const closeMenu = () => setIsMenuOpen(false);
+
+  const signIns = signInEntries();
 
   const navLinks = [
     { href: '#solutions', label: 'Solutions' },
@@ -124,6 +126,32 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
               </ul>
               
               <div className="flex items-center gap-3">
+                {signIns.length > 0 && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className="flex items-center gap-1.5 text-white/80 hover:text-cyan transition-colors duration-300 text-sm font-medium outline-none">
+                      <LogIn className="w-4 h-4" /> Sign in <ChevronDown className="w-3.5 h-3.5" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-64 bg-navy border-white/10 p-2">
+                      {signIns.map((entry, i) => (
+                        <React.Fragment key={entry.signInUrl}>
+                          {i > 0 && <DropdownMenuSeparator className="bg-white/10" />}
+                          <DropdownMenuItem asChild className="focus:bg-white/5 rounded-lg px-3 py-2 cursor-pointer">
+                            <a href={entry.signInUrl} className="flex items-center justify-between text-sm text-white">
+                              Sign in to {entry.label} <ArrowUpRight className="w-3 h-3 text-white/40" />
+                            </a>
+                          </DropdownMenuItem>
+                          {entry.registerUrl && (
+                            <DropdownMenuItem asChild className="focus:bg-white/5 rounded-lg px-3 py-2 cursor-pointer">
+                              <a href={entry.registerUrl} className="text-xs text-cyan">
+                                New here? Create an account
+                              </a>
+                            </DropdownMenuItem>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
                 <Button 
                   className="button-glow bg-cyan text-navy-dark font-semibold hover:bg-cyan-light" 
                   onClick={onRequestDemo}
@@ -205,6 +233,32 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
               </li>
             ))}
           </ul>
+
+          {signIns.length > 0 && (
+            <>
+              <div className="my-2 border-t border-white/5" />
+              <p className="px-4 pb-2 pt-2 text-xs font-semibold uppercase tracking-wider text-white/40">Sign in</p>
+              <ul className="space-y-1 font-inter">
+                {signIns.map((entry) => (
+                  <li key={entry.signInUrl}>
+                    <a
+                      href={entry.signInUrl}
+                      onClick={closeMenu}
+                      className="flex items-center gap-3 tap-target px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors text-base"
+                    >
+                      <LogIn className="w-5 h-5 text-cyan shrink-0" />
+                      <span className="flex-1">{entry.label}</span>
+                    </a>
+                    {entry.registerUrl && (
+                      <a href={entry.registerUrl} onClick={closeMenu} className="block px-12 pb-2 text-sm text-cyan">
+                        New here? Create an account
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <div className="my-4 border-t border-white/5" />
 
