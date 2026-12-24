@@ -5,6 +5,16 @@ import { ApiError } from '@/lib/api/httpCore';
 
 export const MIN_PASSWORD_LENGTH = 8;
 
+/** Roles offered on /admin-register; values match the backend's bootstrap endpoint. */
+export const ROLE_OPTIONS = [
+  { value: 'super_admin', label: 'Super admin (all products)' },
+  { value: 'school', label: 'School admin' },
+  { value: 'church', label: 'Church admin' },
+  { value: 'corporate', label: 'Corporate admin' },
+] as const;
+
+export type AdminRole = (typeof ROLE_OPTIONS)[number]['value'];
+
 export interface RegisterForm {
   email: string;
   password: string;
@@ -34,7 +44,9 @@ export const CONFIRM_EMAIL_MESSAGE =
 /** Readable text for a failed bootstrap call. */
 export function bootstrapErrorMessage(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.code === 'bootstrap_closed') return err.message || 'Setup is already complete. Sign in instead.';
+    if (err.code === 'bootstrap_closed') return err.message || 'Admin registration is closed.';
+    if (err.code === 'invalid_registration_code') return 'That setup code is wrong.';
+    if (err.code === 'throttled') return err.message || 'Too many attempts. Try again in 15 minutes.';
     if (err.status === 401) return 'Your session expired. Submit the form again.';
     return err.message;
   }

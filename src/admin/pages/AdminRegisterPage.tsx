@@ -1,11 +1,11 @@
 /**
- * /admin-register — first-run setup for the very first GLOBAL (super) admin.
+ * /admin-register — register an admin account: email, password, role.
  *
  * Creates (or signs in to) a Supabase account, then calls the backend's
- * bootstrap endpoint, which grants GLOBAL scope only while no GLOBAL admin
- * exists. After that the backend refuses every attempt and this page shows
- * "setup complete", so leaving it deployed is safe. Delete the route in
- * App.tsx once you no longer want it. Everyone else is added from Staff.
+ * bootstrap endpoint with the chosen role. While no super admin exists no code
+ * is needed; after that the backend requires the setup code
+ * (PLATFORM_ADMIN_REGISTRATION_CODE on the server), so a stranger who finds
+ * this page can't make themselves an admin.
  */
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -17,15 +17,20 @@ import { supabase } from '@/integrations/supabase/client';
 import { adminApi } from '../api/client';
 import { adminConfig } from '../adminConfig';
 import {
+  type AdminRole,
   CONFIRM_EMAIL_MESSAGE,
   MIN_PASSWORD_LENGTH,
+  ROLE_OPTIONS,
   bootstrapErrorMessage,
   isAlreadyRegistered,
   isEmailNotConfirmed,
   validateRegisterForm,
 } from '../register';
 
-type Availability = 'checking' | 'open' | 'closed' | 'unreachable';
+type Status =
+  | { kind: 'checking' }
+  | { kind: 'unreachable' }
+  | { kind: 'ready'; available: boolean; codeRequired: boolean };
 
 const inputClass = 'border-white/15 bg-white/5 text-white';
 
@@ -49,22 +54,26 @@ async function ensureSession(email: string, password: string): Promise<string | 
 
 export default function AdminRegisterPage() {
   const navigate = useNavigate();
-  const [availability, setAvailability] = useState<Availability>('checking');
+  const [status, setStatus] = useState<Status>({ kind: 'checking' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [role, setRole] = useState<AdminRole>('super_admin');
+  const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const check = () => {
-    setAvailability('checking');
+    setStatus({ kind: 'checking' });
     adminApi
       .bootstrapStatus()
-      .then((s) => setAvailability(s.available ? 'open' : 'closed'))
-      .catch(() => setAvailability('unreachable'));
+      .then((s) => setStatus({ kind: 'ready', available: s.available, codeRequired: s.code_required }))
+      .catch(() => setStatus({ kind: 'unreachable' }));
   };
   useEffect(check, []);
+
+  const codeRequired = status.kind === 'ready' && status.codeRequired;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +82,10 @@ export default function AdminRegisterPage() {
     const invalid = validateRegisterForm({ email, password, confirm });
     if (invalid) {
       setError(invalid);
+      return;
+    }
+    if (codeRequired && !code.trim()) {
+      setError('Enter the setup code.');
       return;
     }
 
@@ -87,18 +100,17 @@ export default function AdminRegisterPage() {
         setError(problem);
         return;
       }
-      await adminApi.bootstrap();
+      await adminApi.bootstrap({ role, ...(codeRequired ? { code: code.trim() } : {}) });
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(bootstrapErrorMessage(err));
-      check();
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen grid place-items-center bg-navy-deeper px-4 text-white">
+    <div className="min-h-screen grid place-items-center bg-navy-deeper px-4 py-16 text-white">
       <a
         href={adminConfig.homeUrl}
         className="fixed left-4 top-4 inline-flex items-center gap-1.5 text-sm text-white/60 hover:text-cyan"
@@ -110,19 +122,17 @@ export default function AdminRegisterPage() {
           Mispar <span className="text-cyan">Technologies</span>
         </a>
         <div className="glass-card p-6">
-          <h1 className="text-xl font-bold">Create the super admin</h1>
-          <p className="mt-1 text-sm text-white/50">
-            First-time setup. This creates the first global admin; it closes once one exists.
-          </p>
+          <h1 className="text-xl font-bold">Create an admin account</h1>
+          <p className="mt-1 text-sm text-white/50">Mispar staff only.</p>
 
-          {availability === 'checking' && (
+          {status.kind === 'checking' && (
             <p className="mt-6 flex items-center gap-2 text-sm text-white/60">
               <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-              Checking setup status… The server may take up to a minute to wake up.
+              Loading… The server may take up to a minute to wake up.
             </p>
           )}
 
-          {availability === 'unreachable' && (
+          {status.kind === 'unreachable' && (
             <div className="mt-6 space-y-3 text-sm">
               <p className="text-red-300">Could not reach the server.</p>
               <Button onClick={check} variant="outline" className="border-white/15 bg-transparent text-white">
@@ -131,12 +141,13 @@ export default function AdminRegisterPage() {
             </div>
           )}
 
-          {availability === 'closed' && (
+          {status.kind === 'ready' && !status.available && (
             <div className="mt-6 space-y-3 text-sm text-white/70">
-              <p>Setup is already complete: a global admin exists.</p>
+              <p>Admin registration is closed on the server.</p>
               <p>
-                If that's you, sign in. Other admins are added by a global admin from the Staff page in the
-                console.
+                To open it, set <code className="text-cyan">PLATFORM_ADMIN_REGISTRATION_CODE</code> in the backend's
+                environment, then share that code with the people who should register. A global admin can also add
+                people from the Staff page in the console.
               </p>
               <Link to="/auth" className="inline-block font-semibold text-cyan hover:underline">
                 Go to sign in
@@ -144,7 +155,7 @@ export default function AdminRegisterPage() {
             </div>
           )}
 
-          {availability === 'open' && (
+          {status.kind === 'ready' && status.available && (
             <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
               <div className="space-y-1.5">
                 <Label htmlFor="reg-email" className="text-white/80">
@@ -189,6 +200,40 @@ export default function AdminRegisterPage() {
                   className={inputClass}
                 />
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-role" className="text-white/80">
+                  Role
+                </Label>
+                <select
+                  id="reg-role"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as AdminRole)}
+                  className="flex h-10 w-full rounded-md border border-white/15 bg-white/5 px-3 text-sm text-white"
+                >
+                  {ROLE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value} className="bg-navy text-white">
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {codeRequired && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-code" className="text-white/80">
+                    Setup code
+                  </Label>
+                  <Input
+                    id="reg-code"
+                    type="password"
+                    autoComplete="off"
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    className={inputClass}
+                  />
+                  <p className="text-xs text-white/40">The code your Mispar administrator gave you.</p>
+                </div>
+              )}
               <p className="text-xs text-white/40">
                 Already have a Mispar account, for example on Mispar School? Use the same email and password.
               </p>
@@ -211,13 +256,13 @@ export default function AdminRegisterPage() {
                 className="w-full bg-cyan font-semibold text-navy-dark hover:bg-cyan-light"
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-                Create super admin
+                Create admin account
               </Button>
             </form>
           )}
         </div>
         <p className="mt-6 text-center text-xs text-white/40">
-          Already set up?{' '}
+          Already have an admin account?{' '}
           <Link to="/auth" className="text-cyan hover:underline">
             Sign in
           </Link>
