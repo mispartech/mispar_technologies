@@ -5,7 +5,8 @@ import { useLocation } from 'react-router-dom';
 const routeTitles: Record<string, string> = {
   '/': 'Mispar Technologies - AI Products for Africa',
   '/admin': 'Admin | Mispar Technologies',
-  '/admin/login': 'Admin sign in | Mispar Technologies',
+  '/auth': 'Sign in | Mispar Technologies',
+  '/admin-register': 'Create the super admin | Mispar Technologies',
 };
 
 export const useDocumentTitle = (customTitle?: string) => {

@@ -70,7 +70,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
         </Screen>
       );
     case 'login':
-      return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+      return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
     case 'error':
       return (
         <Screen>

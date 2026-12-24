@@ -126,8 +126,7 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
               </ul>
               
               <div className="flex items-center gap-3">
-                {signIns.length > 0 && (
-                  <DropdownMenu>
+                <DropdownMenu>
                     <DropdownMenuTrigger className="flex items-center gap-1.5 text-white/80 hover:text-cyan transition-colors duration-300 text-sm font-medium outline-none">
                       <LogIn className="w-4 h-4" /> Sign in <ChevronDown className="w-3.5 h-3.5" />
                     </DropdownMenuTrigger>
@@ -149,9 +148,14 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
                           )}
                         </React.Fragment>
                       ))}
+                      {signIns.length > 0 && <DropdownMenuSeparator className="bg-white/10" />}
+                      <DropdownMenuItem asChild className="focus:bg-white/5 rounded-lg px-3 py-2 cursor-pointer">
+                        <Link to="/auth" className="text-xs text-white/60">
+                          Mispar admin sign in
+                        </Link>
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                )}
                 <Button 
                   className="button-glow bg-cyan text-navy-dark font-semibold hover:bg-cyan-light" 
                   onClick={onRequestDemo}
@@ -234,8 +238,7 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
             ))}
           </ul>
 
-          {signIns.length > 0 && (
-            <>
+          <>
               <div className="my-2 border-t border-white/5" />
               <p className="px-4 pb-2 pt-2 text-xs font-semibold uppercase tracking-wider text-white/40">Sign in</p>
               <ul className="space-y-1 font-inter">
@@ -256,9 +259,17 @@ const Navbar = ({ onRequestDemo }: NavbarProps) => {
                     )}
                   </li>
                 ))}
+                <li>
+                  <Link
+                    to="/auth"
+                    onClick={closeMenu}
+                    className="flex items-center tap-target px-4 py-3 rounded-xl text-sm text-white/50 hover:text-white hover:bg-white/5"
+                  >
+                    Mispar admin sign in
+                  </Link>
+                </li>
               </ul>
-            </>
-          )}
+          </>
 
           <div className="my-4 border-t border-white/5" />
 

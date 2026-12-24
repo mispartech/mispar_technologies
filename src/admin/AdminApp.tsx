@@ -1,7 +1,7 @@
 /**
  * The global admin console, mounted at /admin/* and loaded on demand so the
- * marketing site's bundle doesn't carry it. Everything except /admin/login is
- * behind AdminGuard.
+ * marketing site's bundle doesn't carry it. Everything is behind AdminGuard;
+ * sign-in lives at /auth (AuthPage), and /admin/login redirects there.
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AdminGuard from './AdminGuard';
@@ -9,7 +9,6 @@ import AdminLayout from './AdminLayout';
 import { adminConfig } from './adminConfig';
 import { AdminSessionProvider } from './AdminSession';
 import { COMING_SOON_SECTIONS } from './comingSoonSections';
-import AdminLoginPage from './pages/AdminLoginPage';
 import AuditLogPage from './pages/AuditLogPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import FaceEnginePage from './pages/FaceEnginePage';
@@ -27,7 +26,7 @@ export default function AdminApp() {
   return (
     <AdminSessionProvider>
       <Routes>
-        <Route path="login" element={<AdminLoginPage />} />
+        <Route path="login" element={<Navigate to="/auth" replace />} />
         <Route
           element={
             <AdminGuard>

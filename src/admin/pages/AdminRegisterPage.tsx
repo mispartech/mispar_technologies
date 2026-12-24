@@ -134,9 +134,12 @@ export default function AdminRegisterPage() {
           {availability === 'closed' && (
             <div className="mt-6 space-y-3 text-sm text-white/70">
               <p>Setup is already complete: a global admin exists.</p>
-              <p>To get access, ask a global admin to add you from the Staff page.</p>
-              <Link to="/admin/login" className="inline-block font-semibold text-cyan hover:underline">
-                Go to admin sign in
+              <p>
+                If that's you, sign in. Other admins are added by a global admin from the Staff page in the
+                console.
+              </p>
+              <Link to="/auth" className="inline-block font-semibold text-cyan hover:underline">
+                Go to sign in
               </Link>
             </div>
           )}
@@ -215,7 +218,7 @@ export default function AdminRegisterPage() {
         </div>
         <p className="mt-6 text-center text-xs text-white/40">
           Already set up?{' '}
-          <Link to="/admin/login" className="text-cyan hover:underline">
+          <Link to="/auth" className="text-cyan hover:underline">
             Sign in
           </Link>
         </p>

@@ -43,6 +43,8 @@ const StudyBridgeRedirect = () => <ExternalRedirect host={STUDYBRIDGE_URL} prefi
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 // First-run setup for the first super admin (closes itself once one exists).
 const AdminRegisterPage = lazy(() => import("./admin/pages/AdminRegisterPage"));
+// The single sign-in page (replaced /admin/login).
+const AuthPage = lazy(() => import("./admin/AuthPage"));
 
 const queryClient = new QueryClient();
 
@@ -84,6 +86,14 @@ const App = () => (
               <Route path="/studybridge/*" element={<StudyBridgeRedirect />} />
 
               
+              <Route
+                path="/auth"
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-navy-deeper" />}>
+                    <AuthPage />
+                  </Suspense>
+                }
+              />
               <Route
                 path="/admin-register"
                 element={
