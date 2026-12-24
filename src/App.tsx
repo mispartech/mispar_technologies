@@ -41,6 +41,8 @@ const StudyBridgeRedirect = () => <ExternalRedirect host={STUDYBRIDGE_URL} prefi
 
 // The admin console is code-split: marketing visitors never download it.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
+// First-run setup for the first super admin (closes itself once one exists).
+const AdminRegisterPage = lazy(() => import("./admin/pages/AdminRegisterPage"));
 
 const queryClient = new QueryClient();
 
@@ -82,6 +84,14 @@ const App = () => (
               <Route path="/studybridge/*" element={<StudyBridgeRedirect />} />
 
               
+              <Route
+                path="/admin-register"
+                element={
+                  <Suspense fallback={<div className="min-h-screen bg-navy-deeper" />}>
+                    <AdminRegisterPage />
+                  </Suspense>
+                }
+              />
               {/* Global admin console (Mispar staff only; guarded inside AdminApp) */}
               <Route
                 path="/admin/*"

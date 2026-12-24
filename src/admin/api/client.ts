@@ -119,6 +119,10 @@ export const adminApi = {
   updatePublicStat: (key: string, body: Partial<Pick<PublicStatRow, 'label' | 'value' | 'is_published'>>) =>
     api.request<PublicStatRow>(path(`public-stats/${id(key)}/`), { method: 'PUT', body }),
 
+  /** First-run setup (the /admin-register page): open only while no GLOBAL admin exists. */
+  bootstrapStatus: () => api.get<{ available: boolean }>(path('bootstrap/')),
+  bootstrap: () => api.post<StaffRow>(path('bootstrap/'), {}),
+
   staff: () => api.get<StaffRow[]>(path('staff/')),
   addStaff: (body: { email: string; scope?: string; verticals?: string[] }) => api.post<StaffRow>(path('staff/'), body),
 
