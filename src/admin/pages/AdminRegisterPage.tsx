@@ -2,10 +2,8 @@
  * /admin-register — register an admin account: email, password, role.
  *
  * Creates (or signs in to) a Supabase account, then calls the backend's
- * bootstrap endpoint with the chosen role. While no super admin exists no code
- * is needed; after that the backend requires the setup code
- * (PLATFORM_ADMIN_REGISTRATION_CODE on the server), so a stranger who finds
- * this page can't make themselves an admin.
+ * bootstrap endpoint with the chosen role. Temporary setup page: remove it
+ * once the first super admin exists and admins are added from the console.
  */
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -30,7 +28,7 @@ import {
 type Status =
   | { kind: 'checking' }
   | { kind: 'unreachable' }
-  | { kind: 'ready'; available: boolean; codeRequired: boolean };
+  | { kind: 'ready'; available: boolean };
 
 const inputClass = 'border-white/15 bg-white/5 text-white';
 
@@ -59,7 +57,6 @@ export default function AdminRegisterPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [role, setRole] = useState<AdminRole>('super_admin');
-  const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,12 +65,10 @@ export default function AdminRegisterPage() {
     setStatus({ kind: 'checking' });
     adminApi
       .bootstrapStatus()
-      .then((s) => setStatus({ kind: 'ready', available: s.available, codeRequired: s.code_required }))
+      .then((s) => setStatus({ kind: 'ready', available: s.available }))
       .catch(() => setStatus({ kind: 'unreachable' }));
   };
   useEffect(check, []);
-
-  const codeRequired = status.kind === 'ready' && status.codeRequired;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,10 +77,6 @@ export default function AdminRegisterPage() {
     const invalid = validateRegisterForm({ email, password, confirm });
     if (invalid) {
       setError(invalid);
-      return;
-    }
-    if (codeRequired && !code.trim()) {
-      setError('Enter the setup code.');
       return;
     }
 
@@ -100,7 +91,7 @@ export default function AdminRegisterPage() {
         setError(problem);
         return;
       }
-      await adminApi.bootstrap({ role, ...(codeRequired ? { code: code.trim() } : {}) });
+      await adminApi.bootstrap({ role });
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(bootstrapErrorMessage(err));
@@ -143,12 +134,7 @@ export default function AdminRegisterPage() {
 
           {status.kind === 'ready' && !status.available && (
             <div className="mt-6 space-y-3 text-sm text-white/70">
-              <p>Admin registration is closed on the server.</p>
-              <p>
-                To open it, set <code className="text-cyan">PLATFORM_ADMIN_REGISTRATION_CODE</code> in the backend's
-                environment, then share that code with the people who should register. A global admin can also add
-                people from the Staff page in the console.
-              </p>
+              <p>Admin registration is turned off.</p>
               <Link to="/auth" className="inline-block font-semibold text-cyan hover:underline">
                 Go to sign in
               </Link>
@@ -217,23 +203,6 @@ export default function AdminRegisterPage() {
                   ))}
                 </select>
               </div>
-              {codeRequired && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="reg-code" className="text-white/80">
-                    Setup code
-                  </Label>
-                  <Input
-                    id="reg-code"
-                    type="password"
-                    autoComplete="off"
-                    required
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    className={inputClass}
-                  />
-                  <p className="text-xs text-white/40">The code your Mispar administrator gave you.</p>
-                </div>
-              )}
               <p className="text-xs text-white/40">
                 Already have a Mispar account, for example on Mispar School? Use the same email and password.
               </p>

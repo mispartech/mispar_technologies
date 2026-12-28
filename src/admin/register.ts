@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the first-run /admin-register page (see AdminRegisterPage).
+ * Pure helpers for the /admin-register page (see AdminRegisterPage).
  */
 import { ApiError } from '@/lib/api/httpCore';
 
@@ -45,8 +45,6 @@ export const CONFIRM_EMAIL_MESSAGE =
 export function bootstrapErrorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.code === 'bootstrap_closed') return err.message || 'Admin registration is closed.';
-    if (err.code === 'invalid_registration_code') return 'That setup code is wrong.';
-    if (err.code === 'throttled') return err.message || 'Too many attempts. Try again in 15 minutes.';
     if (err.status === 401) return 'Your session expired. Submit the form again.';
     return err.message;
   }

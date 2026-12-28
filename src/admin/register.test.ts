@@ -47,11 +47,4 @@ describe('roles', () => {
   test('offers super admin first, then the three verticals', () => {
     expect(ROLE_OPTIONS.map((r) => r.value)).toEqual(['super_admin', 'school', 'church', 'corporate']);
   });
-
-  test('explains a wrong code and a lockout', () => {
-    expect(bootstrapErrorMessage(new ApiError(403, 'invalid_registration_code', 'x'))).toBe('That setup code is wrong.');
-    expect(bootstrapErrorMessage(new ApiError(429, 'throttled', 'Too many wrong registration codes.'))).toContain(
-      'Too many',
-    );
-  });
 });

@@ -121,8 +121,8 @@ export const adminApi = {
 
   /** Admin registration (the /admin-register page): open on first run, then only with the registration code. */
   bootstrapStatus: () =>
-    api.get<{ available: boolean; first_run: boolean; code_required: boolean }>(path('bootstrap/')),
-  bootstrap: (body: { role: string; code?: string }) => api.post<StaffRow>(path('bootstrap/'), body),
+    api.get<{ available: boolean; first_run: boolean }>(path('bootstrap/')),
+  bootstrap: (body: { role: string }) => api.post<StaffRow>(path('bootstrap/'), body),
 
   staff: () => api.get<StaffRow[]>(path('staff/')),
   addStaff: (body: { email: string; scope?: string; verticals?: string[] }) => api.post<StaffRow>(path('staff/'), body),
