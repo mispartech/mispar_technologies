@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,12 +94,6 @@ export default function AdminLoginPage() {
         </div>
         <p className="mt-6 text-center text-xs text-white/40">
           Use the same account you sign in with on any Mispar product.
-        </p>
-        <p className="mt-2 text-center text-xs text-white/40">
-          Need an admin account?{' '}
-          <Link to="/admin-register" className="text-cyan hover:underline">
-            Register
-          </Link>
         </p>
       </div>
     </div>

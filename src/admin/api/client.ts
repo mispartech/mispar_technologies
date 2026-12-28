@@ -119,13 +119,9 @@ export const adminApi = {
   updatePublicStat: (key: string, body: Partial<Pick<PublicStatRow, 'label' | 'value' | 'is_published'>>) =>
     api.request<PublicStatRow>(path(`public-stats/${id(key)}/`), { method: 'PUT', body }),
 
-  /** Admin registration (the /admin-register page): open on first run, then only with the registration code. */
-  bootstrapStatus: () =>
-    api.get<{ available: boolean; first_run: boolean }>(path('bootstrap/')),
-  bootstrap: (body: { role: string }) => api.post<StaffRow>(path('bootstrap/'), body),
-
   staff: () => api.get<StaffRow[]>(path('staff/')),
-  addStaff: (body: { email: string; scope?: string; verticals?: string[] }) => api.post<StaffRow>(path('staff/'), body),
+  addStaff: (body: { email: string; scope?: string; verticals?: string[]; password?: string }) =>
+    api.post<StaffRow>(path('staff/'), body),
 
   /** GET a coming-soon list endpoint (subscriptions, payments, support-requests, announcements, feature-flags). */
   comingSoonList: (endpoint: string) => api.get<unknown>(path(`${endpoint}/`)),

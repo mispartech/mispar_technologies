@@ -7,7 +7,7 @@ import { Metric } from '../components/bits';
 import { changeListState, readListState, writeListState } from '../urlState';
 import { actionErrorMessage } from './actions';
 import { isComingSoon, isComingSoonData, isComingSoonError } from './comingSoon';
-import { staffFieldError, validateStatDraft } from './forms';
+import { staffFieldError, staffRequestBody, validateStaffForm, validateStatDraft } from './forms';
 import { durationDisplay, numberDisplay, rateDisplay } from './metrics';
 
 describe('coming-soon detection', () => {
@@ -62,9 +62,24 @@ describe('P8 error-code mapping', () => {
     test(code, () => expect(actionErrorMessage(new ApiError(status, code, 'raw'))).toContain(text));
   }
   test('staff form errors land on the right field', () => {
-    expect(staffFieldError(new ApiError(404, 'user_not_found', 'x')).field).toBe('email');
+    expect(staffFieldError(new ApiError(404, 'user_not_found', 'x')).field).toBe('password');
+    expect(staffFieldError(new ApiError(400, 'validation_error', 'password: too short')).field).toBe('password');
     expect(staffFieldError(new ApiError(400, 'scope_required', 'x')).field).toBe('scope');
     expect(staffFieldError(new ApiError(400, 'last_global_admin', 'x')).field).toBe('form');
+  });
+  test('admin roles map to scope and verticals', () => {
+    expect(staffRequestBody({ email: ' a@b.co ', role: 'super_admin', password: '' })).toEqual({ email: 'a@b.co', scope: 'GLOBAL' });
+    expect(staffRequestBody({ email: 'a@b.co', role: 'church', password: 'longenough' })).toEqual({
+      email: 'a@b.co',
+      scope: 'VERTICAL',
+      verticals: ['church'],
+      password: 'longenough',
+    });
+  });
+  test('add-admin form is validated', () => {
+    expect(validateStaffForm({ email: 'a@b.co', password: '' })).toBeNull();
+    expect(validateStaffForm({ email: 'nope', password: '' })).toContain('email');
+    expect(validateStaffForm({ email: 'a@b.co', password: 'short' })).toContain('8 characters');
   });
   test('public stat drafts are validated like the backend', () => {
     expect(validateStatDraft({ label: 'Accuracy', value: '99%' })).toBeNull();

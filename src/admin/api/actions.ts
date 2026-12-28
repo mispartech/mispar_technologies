@@ -72,7 +72,10 @@ const CODE_MESSAGES: Record<string, string> = {
   cannot_disable_self: "You can't disable your own account.",
   last_global_admin: 'This is the last active global admin. Add another global admin first.',
   scope_required: 'Choose a scope, or pick at least one vertical.',
-  user_not_found: 'No Mispar account uses that email. Ask them to sign in once, then try again.',
+  user_not_found: 'No Mispar account uses that email yet. Set a password to create one.',
+  account_creation_unavailable:
+    "Creating accounts isn't set up on the server yet (SUPABASE_SERVICE_ROLE_KEY). Ask them to sign up first, or set the key.",
+  account_creation_failed: 'Supabase could not create the account. Try again.',
   coming_soon: 'This feature is coming soon.',
 };
 

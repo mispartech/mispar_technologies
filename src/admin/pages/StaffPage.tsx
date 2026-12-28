@@ -2,43 +2,46 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ApiError } from '@/lib/api/httpCore';
-import { staffFieldError } from '../api/forms';
+import { ADMIN_ROLES, type AdminRole, MIN_PASSWORD_LENGTH, staffFieldError, staffRequestBody, validateStaffForm } from '../api/forms';
 import { adminApi } from '../api/client';
 import { formatDate } from '../api/normalize';
 import { inputClass, selectClass } from '../components/bits';
 import { EmptyState, ErrorState, PageHeader, Section, TableSkeleton, VerticalBadge, WakingBanner } from '../components/ui';
 
-const VERTICALS = ['school', 'church', 'corporate'] as const;
+type FieldError = ReturnType<typeof staffFieldError>;
 
-function AddStaffForm() {
+function AddAdminForm() {
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
-  const [scope, setScope] = useState<'' | 'GLOBAL' | 'VERTICAL'>('');
-  const [verticals, setVerticals] = useState<string[]>([]);
-  const [error, setError] = useState<ReturnType<typeof staffFieldError> | null>(null);
+  const [role, setRole] = useState<AdminRole>('school');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<FieldError | null>(null);
 
   const mutation = useMutation({
-    mutationFn: () =>
-      adminApi.addStaff({
-        email: email.trim(),
-        ...(scope ? { scope } : {}),
-        ...(scope !== 'GLOBAL' && verticals.length ? { verticals } : {}),
-      }),
+    mutationFn: () => adminApi.addStaff(staffRequestBody({ email, role, password })),
     onSuccess: async (row) => {
-      toast.success(`${row.email} now has ${row.scope === 'GLOBAL' ? 'global' : row.verticals.join(', ')} admin access.`);
+      const access = row.scope === 'GLOBAL' ? 'super admin' : `${row.verticals.join(', ')} admin`;
+      toast.success(
+        row.account_created
+          ? `Created ${row.email} as ${access}. They can sign in at /auth with the password you set.`
+          : `${row.email} is now ${access}.`,
+      );
       setEmail('');
-      setScope('');
-      setVerticals([]);
+      setPassword('');
       setError(null);
       await queryClient.invalidateQueries({ queryKey: ['admin-staff'] });
     },
     onError: (err) => setError(staffFieldError(err)),
   });
 
-  const toggle = (v: string) => setVerticals((cur) => (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]));
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || mutation.isPending) return;
+    if (mutation.isPending) return;
+    const invalid = validateStaffForm({ email, password });
+    if (invalid) {
+      setError({ field: invalid.includes('email') ? 'email' : 'password', message: invalid });
+      return;
+    }
     setError(null);
     mutation.mutate();
   };
@@ -47,9 +50,10 @@ function AddStaffForm() {
     <form onSubmit={submit} className="glass-card space-y-3 p-4" noValidate>
       <div className="flex flex-wrap items-start gap-3">
         <label className="min-w-[16rem] flex-1 text-sm">
-          <span className="mb-1 block text-white/60">Email of an existing Mispar account</span>
+          <span className="mb-1 block text-white/60">Email</span>
           <input
             type="email"
+            autoComplete="off"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={`${inputClass} w-full`}
@@ -58,33 +62,41 @@ function AddStaffForm() {
           {error?.field === 'email' && <span className="mt-1 block text-xs text-red-300">{error.message}</span>}
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-white/60">Scope</span>
+          <span className="mb-1 block text-white/60">Role</span>
           <select
-            value={scope}
-            onChange={(e) => setScope(e.target.value as typeof scope)}
+            value={role}
+            onChange={(e) => setRole(e.target.value as AdminRole)}
             className={selectClass}
             aria-invalid={error?.field === 'scope'}
           >
-            <option value="">From verticals</option>
-            <option value="GLOBAL">Global (everything)</option>
-            <option value="VERTICAL">Vertical (chosen products)</option>
+            {ADMIN_ROLES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
           {error?.field === 'scope' && <span className="mt-1 block max-w-[14rem] text-xs text-red-300">{error.message}</span>}
         </label>
+        <label className="min-w-[14rem] flex-1 text-sm">
+          <span className="mb-1 block text-white/60">Password (for a new account)</span>
+          <input
+            type="password"
+            autoComplete="new-password"
+            minLength={MIN_PASSWORD_LENGTH}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={`${inputClass} w-full`}
+            aria-invalid={error?.field === 'password'}
+          />
+          {error?.field === 'password' ? (
+            <span className="mt-1 block text-xs text-red-300">{error.message}</span>
+          ) : (
+            <span className="mt-1 block text-xs text-white/40">
+              Leave blank if they already have a Mispar account. No confirmation email is sent.
+            </span>
+          )}
+        </label>
       </div>
-      {scope !== 'GLOBAL' && (
-        <fieldset className="text-sm">
-          <legend className="mb-1 text-white/60">Verticals</legend>
-          <div className="flex flex-wrap gap-3">
-            {VERTICALS.map((v) => (
-              <label key={v} className="inline-flex items-center gap-2 capitalize">
-                <input type="checkbox" checked={verticals.includes(v)} onChange={() => toggle(v)} className="h-4 w-4 accent-cyan" />
-                {v}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
       {error?.field === 'form' && (
         <p className="rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-200" role="alert">
           {error.message}
@@ -96,7 +108,7 @@ function AddStaffForm() {
           disabled={!email.trim() || mutation.isPending}
           className="h-9 rounded-lg bg-cyan px-4 text-sm font-semibold text-navy-dark hover:bg-cyan-light disabled:opacity-50"
         >
-          {mutation.isPending ? 'Saving…' : 'Grant access'}
+          {mutation.isPending ? 'Saving…' : 'Add admin'}
         </button>
       </div>
     </form>
@@ -109,26 +121,26 @@ export default function StaffPage() {
 
   return (
     <div>
-      <PageHeader title="Staff" sub="Mispar people with admin access." onRefresh={() => query.refetch()} refreshing={query.isFetching} />
+      <PageHeader title="Admin management" sub="Mispar staff with access to this console." onRefresh={() => query.refetch()} refreshing={query.isFetching} />
       <WakingBanner />
       {query.isPending ? (
         <TableSkeleton rows={4} />
       ) : forbidden ? (
-        <EmptyState title="Global admins only" hint="Ask a global admin to change staff access." />
+        <EmptyState title="Super admins only" hint="Ask a super admin to add or change admins." />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <>
           {query.data.length === 0 ? (
-            <EmptyState title="No staff yet" />
+            <EmptyState title="No admins yet" />
           ) : (
             <div className="glass-card overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-white/5 text-xs uppercase tracking-wider text-white/40">
                   <tr>
                     <th className="px-3 py-2 font-medium">Person</th>
-                    <th className="px-3 py-2 font-medium">Scope</th>
-                    <th className="px-3 py-2 font-medium">Verticals</th>
+                    <th className="px-3 py-2 font-medium">Role</th>
+                    <th className="px-3 py-2 font-medium">Products</th>
                     <th className="px-3 py-2 font-medium">Status</th>
                     <th className="px-3 py-2 font-medium">Added</th>
                   </tr>
@@ -140,7 +152,7 @@ export default function StaffPage() {
                         <div className="font-medium">{row.name || row.email}</div>
                         {row.name && <div className="text-xs text-white/40">{row.email}</div>}
                       </td>
-                      <td className="px-3 py-2 capitalize">{row.scope.toLowerCase()}</td>
+                      <td className="px-3 py-2">{row.scope === 'GLOBAL' ? 'Super admin' : 'Product admin'}</td>
                       <td className="px-3 py-2">
                         {row.scope === 'GLOBAL' ? (
                           <span className="text-white/50">All</span>
@@ -162,8 +174,8 @@ export default function StaffPage() {
               </table>
             </div>
           )}
-          <Section title="Grant or change access">
-            <AddStaffForm />
+          <Section title="Add an admin or change a role">
+            <AddAdminForm />
           </Section>
         </>
       )}

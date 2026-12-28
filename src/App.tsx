@@ -41,8 +41,6 @@ const StudyBridgeRedirect = () => <ExternalRedirect host={STUDYBRIDGE_URL} prefi
 
 // The admin console is code-split: marketing visitors never download it.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
-// First-run setup for the first super admin (closes itself once one exists).
-const AdminRegisterPage = lazy(() => import("./admin/pages/AdminRegisterPage"));
 // The single sign-in page (replaced /admin/login).
 const AuthPage = lazy(() => import("./admin/AuthPage"));
 
@@ -91,14 +89,6 @@ const App = () => (
                 element={
                   <Suspense fallback={<div className="min-h-screen bg-navy-deeper" />}>
                     <AuthPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/admin-register"
-                element={
-                  <Suspense fallback={<div className="min-h-screen bg-navy-deeper" />}>
-                    <AdminRegisterPage />
                   </Suspense>
                 }
               />

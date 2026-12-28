@@ -31,7 +31,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { path: 'system-health', label: 'System health', icon: HeartPulse },
   { path: 'audit-log', label: 'Audit log', icon: ScrollText },
   { path: 'public-stats', label: 'Public stats', icon: Globe2 },
-  { path: 'staff', label: 'Staff', icon: UserCog },
+  { path: 'staff', label: 'Admin management', icon: UserCog },
 ];
 
 export const ADMIN_COMING_SOON_NAV: AdminNavItem[] = [

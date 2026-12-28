@@ -294,4 +294,6 @@ export interface StaffRow {
   verticals: string[];
   is_active: boolean;
   created_at: string | null;
+  /** POST staff/ only: true when a new Mispar account was created. */
+  account_created?: boolean;
 }
