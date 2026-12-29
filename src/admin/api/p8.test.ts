@@ -98,3 +98,12 @@ describe('list URL state', () => {
     expect(changeListState(state, { page: 4 }).page).toBe(4);
   });
 });
+
+describe('vertical console links', () => {
+  test('point at the live consoles', async () => {
+    const { verticalAdminUrl } = await import('../adminConfig');
+    expect(verticalAdminUrl('school')).toBe('https://schools-mispartech.vercel.app/admin');
+    expect(verticalAdminUrl('CHURCH')).toBe('https://church-mispartechnologies.vercel.app/admin');
+    expect(verticalAdminUrl('corporate')).toBe('https://corporate-mispartechnologies.vercel.app/admin');
+  });
+});
